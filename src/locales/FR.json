@@ -13,7 +13,7 @@
   "what_is_design_day_url": "https://www.uottawa.ca/faculte-genie/centre-genie-entrepreneurial-conception/journee-design",
   "past_winners_url": "https://www.uottawa.ca/faculte-genie/centre-genie-entrepreneurial-conception/gagnants-precedents",
   "schedule_paragraph": "Bienvenue à la journée de design de l'{{ semester }} {{ year }}.",
-  "presented_by": "par",
+  "presented_by": "par le",
   "semesters": {
     "fall": "Automne",
     "winter": "Hiver",
