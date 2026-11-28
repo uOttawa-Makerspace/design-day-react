@@ -2,7 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Disclosure, Transition } from "@headlessui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUpRightFromSquare,
+  faChevronDown,
+  faChevronUp,
+} from "@fortawesome/free-solid-svg-icons";
 import {
   Category,
   Presentation,
@@ -326,17 +330,24 @@ const CategoryDisclosure = ({
               {category.name}
               {category.description?.includes("https://") && (
                 <>
-                  :{" "}
+                  <span className="px-3" aria-hidden="true">
+                    |
+                  </span>
                   <a
                     href={category.description}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline hover:opacity-80"
+                    className="inline-flex items-center gap-1.5 underline hover:opacity-80"
                     // Keep clicks and Enter/Space on the link from toggling the dropdown.
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
                   >
-                    {t("description_button")}
+                    {t("view_description")}
+                    <FontAwesomeIcon
+                      icon={faArrowUpRightFromSquare}
+                      className="h-3 w-3"
+                      aria-hidden="true"
+                    />
                   </a>
                 </>
               )}

@@ -29,6 +29,7 @@
   "project_description": "Project Description",
   "project_repo": "Project Repository",
   "description_button": "Description",
+  "view_description": "View Description",
   "repository_button": "Repository",
   "event": "Event",
   "location": "Location",
