@@ -63,11 +63,12 @@ const ScheduleLayout: React.FC<ScheduleLayoutProps> = ({ children }) => {
   return (
     <main className="pt-28 pb-16 px-1 sm:px-4">
       {/* Heading */}
-      <header className="mx-auto max-w-4xl px-0 text-center">
+      {/* Same width as the Judges/Students sections below (px-4 lg:px-1 + lg:w-1/2) */}
+      <header className="px-4 lg:px-1 text-center">
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
           {t("scheduleDays.selectDayTitle")}
         </h1>
-        <p className="mx-auto mt-3 max-w-none text-base sm:text-lg text-slate-600">
+        <p className="mx-auto mt-3 w-full lg:w-1/2 text-base sm:text-lg text-slate-600">
           {t("scheduleDays.selectDaySubtitle")}
         </p>
       </header>
