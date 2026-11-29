@@ -63,11 +63,12 @@ const ScheduleLayout: React.FC<ScheduleLayoutProps> = ({ children }) => {
   return (
     <main className="pt-28 pb-16 px-1 sm:px-4">
       {/* Heading */}
-      <header className="mx-auto max-w-4xl px-0 text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
+      {/* Same width as the Judges/Students sections below (px-4 lg:px-1 + lg:w-1/2) */}
+      <header className="px-4 lg:px-1 text-center">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
           {t("scheduleDays.selectDayTitle")}
         </h1>
-        <p className="mx-auto mt-3 max-w-none text-base sm:text-lg text-slate-600">
+        <p className="mx-auto mt-3 w-full lg:w-1/2 text-base sm:text-lg text-slate-600">
           {t("scheduleDays.selectDaySubtitle")}
         </p>
       </header>
@@ -76,7 +77,7 @@ const ScheduleLayout: React.FC<ScheduleLayoutProps> = ({ children }) => {
       <div
         role="tablist"
         aria-label={t("scheduleDays.ariaTablistLabel") as string}
-        className={`mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 ${
+        className={`mx-auto mt-6 grid max-w-xs sm:max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2 ${
           !current ? "mb-12" : ""
         }`}
       >
@@ -89,18 +90,18 @@ const ScheduleLayout: React.FC<ScheduleLayoutProps> = ({ children }) => {
               role="tab"
               aria-selected={selected}
               onClick={() => selectDay(day.id)}
-              className={`group relative flex flex-col rounded-xl border-2 p-7 sm:p-6 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#F84A32]/30 ${
+              className={`group relative flex flex-col rounded-xl border-2 p-5 sm:p-6 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#F84A32]/30 ${
                 selected
                   ? "border-[#F84A32] bg-[#F84A32] text-white"
                   : "border-slate-300 bg-white text-[#F84A32] hover:border-slate-900"
               }`}
             >
-              <span className="mt-1.5 text-4xl sm:text-5xl font-bold tracking-tight">
+              <span className="sm:mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight">
                 {t(`scheduleDays.${day.key}.date`)}
               </span>
 
               <span
-                className={`mt-4 flex items-center justify-between text-lg sm:text-3xl font-semibold ${
+                className={`mt-2 sm:mt-4 flex items-center justify-between text-lg sm:text-xl font-semibold ${
                   selected ? "text-white" : "text-black"
                 }`}
               >

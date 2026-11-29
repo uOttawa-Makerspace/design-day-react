@@ -14,6 +14,25 @@ const classNames = (...classes: string[]) => {
   return classes.filter(Boolean).join(" ");
 };
 
+// Closes the mobile menu when the user clicks or taps anywhere outside the nav bar.
+const CloseOnOutsideClick = ({
+  open,
+  close,
+}: {
+  open: boolean;
+  close: () => void;
+}) => {
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest("[data-site-nav]")) close();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [open, close]);
+  return null;
+};
+
 const Header = () => {
   const { t } = useTranslation();
   const visible = useHideOnScroll();
@@ -58,14 +77,16 @@ const Header = () => {
   return (
     <Disclosure
       as="nav"
+      data-site-nav
       className={classNames(
         "fixed top-0 left-0 w-full z-50 bg-[#1a2332]/80 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/20",
         "transition-transform duration-300",
         visible ? "translate-y-0" : "-translate-y-full"
       )}
     >
-      {() => (
+      {({ open, close }) => (
         <>
+          <CloseOnOutsideClick open={open} close={close} />
           {/* Matched padding: px-4 sm:px-6 lg:px-8 */}
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="relative flex h-16 items-center justify-between">
@@ -80,7 +101,9 @@ const Header = () => {
               <div className="flex flex-1 items-center justify-start">
                 <div className="flex-shrink-0 mr-6">
                   <a
-                    href="https://www.uottawa.ca/faculty-engineering/centre-entrepreneurship-engineering-design"
+                    href={t("ceed_url") ?? ""}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex items-center hover:opacity-80 transition-opacity"
                   >
                     <img src={logoSrc} alt={logoAlt} className="h-6 w-auto" />
@@ -147,7 +170,9 @@ const Header = () => {
               ))}
               <Disclosure.Button
                 as="a"
-                href="https://www.uottawa.ca/faculty-engineering/centre-entrepreneurship-engineering-design"
+                href={t("ceed_url") ?? ""}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="block px-3 py-2 rounded-md hover:bg-gray-700"
               >
                 <img src={logoSrc} alt={logoAlt} className="h-5 w-auto" />

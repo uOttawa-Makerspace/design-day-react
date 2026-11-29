@@ -2,7 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Disclosure, Transition } from "@headlessui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUpRightFromSquare,
+  faChevronDown,
+  faChevronUp,
+} from "@fortawesome/free-solid-svg-icons";
 import {
   Category,
   Presentation,
@@ -162,20 +166,34 @@ const ProjectTd = ({
   presentation: Presentation;
 }) => {
   const { t } = useTranslation();
-  return sectionHasProject(category, presentationSection) ? (
-    <td
-      className={tdClass(
-        Boolean(presentation.project) ||
-          isLink(presentation.project_description) ||
-          isLink(presentation.project_repo)
-      )}
-    >
+  const hasProject =
+    Boolean(presentation.project) ||
+    isLink(presentation.project_description) ||
+    isLink(presentation.project_repo);
+  if (!sectionHasProject(category, presentationSection)) return null;
+  if (!hasProject) {
+    return (
+      <td className={tdClass(false)}>
+        <p className="text-gray-900">–</p>
+      </td>
+    );
+  }
+  return (
+    <td className={tdClass(true)}>
       <MobileLabel cell="project" />
-      <div className="flex flex-1 flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+      <div
+        className={`flex flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4 ${
+          presentation.project ? "md:justify-between" : ""
+        }`}
+      >
         {presentation.project && (
           <p className="text-gray-900">{presentation.project}</p>
         )}
-        <div className="flex gap-2 shrink-0 md:flex-col md:ml-auto">
+        <div
+          className={`flex gap-2 shrink-0 md:flex-col ${
+            presentation.project ? "md:ml-auto" : ""
+          }`}
+        >
           <LinkButton
             href={presentation.project_description}
             label={t("description_button")}
@@ -187,7 +205,7 @@ const ProjectTd = ({
         </div>
       </div>
     </td>
-  ) : null;
+  );
 };
 
 const PresentationDisclosure = ({
@@ -312,17 +330,24 @@ const CategoryDisclosure = ({
               {category.name}
               {category.description?.includes("https://") && (
                 <>
-                  :{" "}
+                  <span className="px-3" aria-hidden="true">
+                    |
+                  </span>
                   <a
                     href={category.description}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline hover:opacity-80"
+                    className="inline-flex items-center gap-1.5 underline hover:opacity-80"
                     // Keep clicks and Enter/Space on the link from toggling the dropdown.
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
                   >
-                    {t("description_button")}
+                    {t("view_description")}
+                    <FontAwesomeIcon
+                      icon={faArrowUpRightFromSquare}
+                      className="h-3 w-3"
+                      aria-hidden="true"
+                    />
                   </a>
                 </>
               )}
