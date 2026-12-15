@@ -62,9 +62,13 @@ const FloorPlans = ({ day }: { day: Day }) => {
                 onClick={() => handleSelect(i)}
                 className="group relative block w-full overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-shadow bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
               >
+                {/* The plans are large (several MB each): load them only when
+                    scrolled near, and decode them off the main thread. */}
                 <img
                   className="w-full h-72 sm:h-96 object-contain p-2"
                   src={image.src}
+                  loading="lazy"
+                  decoding="async"
                   onError={refreshIfExpired}
                 />
 
