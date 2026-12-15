@@ -21,6 +21,7 @@ const FloorPlans = ({ day }: { day: Day }) => {
   const plans = config.floorplans
     .map((url, i) => ({
       src: url,
+      preview: config.floorplanPreviews[i] ?? url,
       title: config.floorplan_titles[i],
       day: config.floorplanDays[i],
     }))
@@ -62,11 +63,13 @@ const FloorPlans = ({ day }: { day: Day }) => {
                 onClick={() => handleSelect(i)}
                 className="group relative block w-full overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-shadow bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
               >
-                {/* The plans are large (several MB each): load them only when
-                    scrolled near, and decode them off the main thread. */}
+                {/* The tile shows the small preview; the lightbox opens the full
+                    plan. Load it only when scrolled near, and decode it off the
+                    main thread. */}
                 <img
                   className="w-full h-72 sm:h-96 object-contain p-2"
-                  src={image.src}
+                  src={plans[i].preview}
+                  alt={title ?? ""}
                   loading="lazy"
                   decoding="async"
                   onError={refreshIfExpired}

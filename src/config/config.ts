@@ -13,6 +13,8 @@ interface Config {
   showFloorPlan: boolean; // Day 1 switch: admin want to hide old floorplans
   showFloorPlanDay2: boolean; // Day 2 switch
   floorplans: string[]; // URL to makerepo hosted images
+  // Downsized copy of floorplans[i] for the tiles; the full URL when the API has none
+  floorplanPreviews: string[];
   floorplan_titles: (string | null)[];
   // Day (1 or 2) of floorplans[i]; null when the API doesn't send days (all days)
   floorplanDays: (number | null)[];
@@ -30,6 +32,7 @@ interface ApiDesignDay {
   floorplan_titles: (string | null)[];
   show_floorplans_day2?: boolean;
   floorplan_days?: number[];
+  floorplan_preview_urls?: string[];
 }
 
 let config: Config = {
@@ -41,6 +44,7 @@ let config: Config = {
   showFloorPlan: false,
   showFloorPlanDay2: false,
   floorplans: [],
+  floorplanPreviews: [],
   floorplan_titles: [],
   floorplanDays: [],
 };
@@ -97,6 +101,10 @@ async function loadConfig(): Promise<boolean> {
   config["showFloorPlan"] = j["show_floorplans"];
   config["floorplans"] = j["floorplan_urls"];
   config["floorplan_titles"] = j["floorplan_titles"];
+  // Older APIs send no previews: the tiles then show the full images
+  config["floorplanPreviews"] = j["floorplan_urls"].map(
+    (url, i) => j["floorplan_preview_urls"]?.[i] ?? url
+  );
   // Older APIs have no per-day fields
   config["showFloorPlanDay2"] =
     j["show_floorplans_day2"] ?? j["show_floorplans"];
