@@ -136,9 +136,9 @@ export function followTab(
 }
 
 // Tabs come from MakerRepo's cached copy of the sheet, which asks Google at
-// most once a minute for every visitor. When MakerRepo cannot answer (an older
-// MakerRepo without the endpoint, no copy yet, rate limited), they come from
-// Google directly, as before.
+// most once a minute for every visitor. Tabs the copy cannot give (an older
+// MakerRepo without the endpoint, no copy yet, rate limited, slow, or a tab
+// missing from the copy) come from Google directly, as before, in one request.
 function requestTabs(
   sheetId: string,
   tabNames: string[]
@@ -146,17 +146,24 @@ function requestTabs(
   if (tabNames.length === 0) return [];
   const copy = requestCopy().catch((error) => {
     console.warn("Reading the sheet from Google instead of MakerRepo", error);
-    return null;
+    return {} as Record<string, unknown>;
   });
-  let fromGoogle: Promise<string[][]>[] | null = null;
-  return tabNames.map((tabName, i) =>
+  const fromGoogle = copy.then((tabs) => {
+    const missing = tabNames.filter((tabName) => !Array.isArray(tabs[tabName]));
+    const requests = requestTabsFromGoogle(sheetId, missing);
+    return new Map(missing.map((tabName, i) => [tabName, requests[i]]));
+  });
+  return tabNames.map((tabName) =>
     copy.then((tabs) => {
-      if (tabs) return tabFromCopy(tabs, tabName);
-      fromGoogle ??= requestTabsFromGoogle(sheetId, tabNames);
-      return fromGoogle[i];
+      const values = tabs[tabName];
+      if (Array.isArray(values)) return values as string[][];
+      return fromGoogle.then((requests) => requests.get(tabName)!);
     })
   );
 }
+
+// How long MakerRepo may take before the tabs are read from Google instead.
+const COPY_TIMEOUT_MS = 5000;
 
 // GET /api/v1/design_day/sheet beside the config endpoint (see
 // doc/api/v1/design_day.md in the Rails app): { fetched_at, tabs: { name: rows } }.
@@ -165,7 +172,10 @@ async function requestCopy(): Promise<Record<string, unknown>> {
     /\/+$/,
     ""
   );
-  const res = await fetch(`${endpoint}/sheet`, { credentials: "omit" });
+  const res = await fetch(`${endpoint}/sheet`, {
+    credentials: "omit",
+    signal: AbortSignal.timeout(COPY_TIMEOUT_MS),
+  });
   if (!res.ok) {
     throw new Error(`MakerRepo sheet copy responded ${res.status}`);
   }
@@ -174,19 +184,6 @@ async function requestCopy(): Promise<Record<string, unknown>> {
     throw new Error("MakerRepo sheet copy has no tabs");
   }
   return data.tabs;
-}
-
-// A tab the sheet does not have is left out of the copy: it fails like a
-// missing tab read from Google.
-function tabFromCopy(
-  tabs: Record<string, unknown>,
-  tabName: string
-): string[][] {
-  const values = tabs[tabName];
-  if (!Array.isArray(values)) {
-    throw new Error(`The sheet has no tab "${tabName}"`);
-  }
-  return values;
 }
 
 function requestTabsFromGoogle(
