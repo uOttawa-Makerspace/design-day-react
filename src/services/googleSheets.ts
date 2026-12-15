@@ -135,7 +135,61 @@ export function followTab(
   };
 }
 
+// Tabs come from MakerRepo's cached copy of the sheet, which asks Google at
+// most once a minute for every visitor. When MakerRepo cannot answer (an older
+// MakerRepo without the endpoint, no copy yet, rate limited), they come from
+// Google directly, as before.
 function requestTabs(
+  sheetId: string,
+  tabNames: string[]
+): Promise<string[][]>[] {
+  if (tabNames.length === 0) return [];
+  const copy = requestCopy().catch((error) => {
+    console.warn("Reading the sheet from Google instead of MakerRepo", error);
+    return null;
+  });
+  let fromGoogle: Promise<string[][]>[] | null = null;
+  return tabNames.map((tabName, i) =>
+    copy.then((tabs) => {
+      if (tabs) return tabFromCopy(tabs, tabName);
+      fromGoogle ??= requestTabsFromGoogle(sheetId, tabNames);
+      return fromGoogle[i];
+    })
+  );
+}
+
+// GET /api/v1/design_day/sheet beside the config endpoint (see
+// doc/api/v1/design_day.md in the Rails app): { fetched_at, tabs: { name: rows } }.
+async function requestCopy(): Promise<Record<string, unknown>> {
+  const endpoint = `${import.meta.env.REACT_APP_CONFIG_ENDPOINT}`.replace(
+    /\/+$/,
+    ""
+  );
+  const res = await fetch(`${endpoint}/sheet`, { credentials: "omit" });
+  if (!res.ok) {
+    throw new Error(`MakerRepo sheet copy responded ${res.status}`);
+  }
+  const data = await res.json();
+  if (typeof data?.tabs !== "object" || data.tabs === null) {
+    throw new Error("MakerRepo sheet copy has no tabs");
+  }
+  return data.tabs;
+}
+
+// A tab the sheet does not have is left out of the copy: it fails like a
+// missing tab read from Google.
+function tabFromCopy(
+  tabs: Record<string, unknown>,
+  tabName: string
+): string[][] {
+  const values = tabs[tabName];
+  if (!Array.isArray(values)) {
+    throw new Error(`The sheet has no tab "${tabName}"`);
+  }
+  return values;
+}
+
+function requestTabsFromGoogle(
   sheetId: string,
   tabNames: string[]
 ): Promise<string[][]>[] {
