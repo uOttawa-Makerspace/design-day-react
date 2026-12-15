@@ -7,11 +7,13 @@ import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/plugins/captions.css";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import { Day } from "./ScheduleLayout";
+import { useFreshFloorplans } from "../hooks/useFreshFloorplans";
 
 const FloorPlans = ({ day }: { day: Day }) => {
   const { t } = useTranslation();
   const [isImgPopupOpen, setIsImgPopupOpen] = useState(false);
   const [imgIndex, setImgIndex] = useState(0);
+  const refreshIfExpired = useFreshFloorplans();
 
   const showForDay =
     day === "1" ? config.showFloorPlan : config.showFloorPlanDay2;
@@ -63,6 +65,7 @@ const FloorPlans = ({ day }: { day: Day }) => {
                 <img
                   className="w-full h-72 sm:h-96 object-contain p-2"
                   src={image.src}
+                  onError={refreshIfExpired}
                 />
 
                 <div

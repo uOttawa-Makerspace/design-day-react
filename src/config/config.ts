@@ -47,6 +47,15 @@ let config: Config = {
 
 let inFlight: Promise<boolean> | null = null;
 
+// MakerRepo signs each floorplan URL for five minutes. Treat the URLs as
+// expired a minute early so an image never starts loading with a dead link.
+const FLOORPLAN_URL_LIFETIME_MS = 4 * 60 * 1000;
+let loadedAt = 0;
+
+export function floorplanUrlsExpired(): boolean {
+  return Date.now() - loadedAt >= FLOORPLAN_URL_LIFETIME_MS;
+}
+
 // Resolves true once the real config is loaded, false if the fetch or parse
 // failed (config is then left untouched). Concurrent calls share one request.
 export function fetchConfig(): Promise<boolean> {
@@ -94,6 +103,7 @@ async function loadConfig(): Promise<boolean> {
   config["floorplanDays"] = j["floorplan_urls"].map(
     (_, i) => j["floorplan_days"]?.[i] ?? null
   );
+  loadedAt = Date.now();
   return true;
 }
 
