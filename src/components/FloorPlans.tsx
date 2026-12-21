@@ -7,11 +7,17 @@ import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/plugins/captions.css";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import { Day } from "./ScheduleLayout";
+import { useFreshFloorplans } from "../hooks/useFreshFloorplans";
 
 const FloorPlans = ({ day }: { day: Day }) => {
   const { t } = useTranslation();
   const [isImgPopupOpen, setIsImgPopupOpen] = useState(false);
   const [imgIndex, setImgIndex] = useState(0);
+  const refreshIfExpired = useFreshFloorplans();
+  // Previews that failed to load: those tiles show the full plan instead.
+  const [failedPreviews, setFailedPreviews] = useState<Set<string>>(
+    () => new Set()
+  );
 
   const showForDay =
     day === "1" ? config.showFloorPlan : config.showFloorPlanDay2;
@@ -19,12 +25,26 @@ const FloorPlans = ({ day }: { day: Day }) => {
   const plans = config.floorplans
     .map((url, i) => ({
       src: url,
+      preview: config.floorplanPreviews[i] ?? url,
       title: config.floorplan_titles[i],
       day: config.floorplanDays[i],
     }))
     .filter((plan) => plan.day == null || String(plan.day) === day);
 
   const images = plans.map((plan) => ({ src: plan.src }));
+
+  const tileSrc = (plan: { src: string; preview: string }) =>
+    failedPreviews.has(plan.preview) ? plan.src : plan.preview;
+
+  // A preview that fails is replaced by the full plan once. A full plan that
+  // fails may have an expired link: the config is loaded again if it is old.
+  const handleTileError = (plan: { src: string; preview: string }) => {
+    if (tileSrc(plan) === plan.preview && plan.preview !== plan.src) {
+      setFailedPreviews((failed) => new Set(failed).add(plan.preview));
+    } else {
+      refreshIfExpired();
+    }
+  };
 
   const handleSelect = (i: number) => {
     setImgIndex(i);
@@ -60,9 +80,16 @@ const FloorPlans = ({ day }: { day: Day }) => {
                 onClick={() => handleSelect(i)}
                 className="group relative block w-full overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-shadow bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
               >
+                {/* The tile shows the small preview; the lightbox opens the full
+                    plan. Load it only when scrolled near, and decode it off the
+                    main thread. */}
                 <img
                   className="w-full h-72 sm:h-96 object-contain p-2"
-                  src={image.src}
+                  src={tileSrc(plans[i])}
+                  alt={title ?? ""}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => handleTileError(plans[i])}
                 />
 
                 <div
